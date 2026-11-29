@@ -57,14 +57,23 @@ class TackTest {
 	@Test
 	void everyPromptAnsweredTamesWithNoMisses() {
 		ReinTrial.Trial trial = ReinTrial.start(2L);
-		int all = ReinTrial.PRESS_LEFT | ReinTrial.PRESS_RIGHT | ReinTrial.PRESS_FORWARD | ReinTrial.PRESS_BACK;
-		ReinTrial.Press press = ReinTrial.Press.of(all);
 		for (int tick = 0; tick < ReinTrial.DURATION_TICKS; tick++) {
-			ReinTrial.tick(trial, press, false);
+			ReinTrial.tick(trial, ReinTrial.Press.of(bit(trial.cue())), false);
 		}
 		assertTrue(trial.done());
 		assertFalse(trial.failed());
 		assertEquals(0, trial.misses());
+	}
+
+	@Test
+	void holdingEveryDirectionOnlyAnswersTheFirstPrompt() {
+		ReinTrial.Trial trial = ReinTrial.start(2L);
+		ReinTrial.Press all = new ReinTrial.Press(true, true, true, true);
+		for (int tick = 0; tick < ReinTrial.DURATION_TICKS; tick++) {
+			ReinTrial.tick(trial, all, false);
+		}
+		assertTrue(trial.failed());
+		assertEquals(5, trial.misses());
 	}
 
 	@Test

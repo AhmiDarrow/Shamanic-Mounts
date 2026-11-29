@@ -13,6 +13,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MountTradeTest {
 	@Test
+	void localOfferWinsWithoutConsumingTheOlderRemoteOffer() {
+		for (boolean gift : new boolean[] {false, true}) {
+			MountTrade desk = new MountTrade();
+			UUID recipient = UUID.randomUUID();
+			Offer remote = offer(UUID.randomUUID(), "Remote", UUID.randomUUID(), gift, 1);
+			Offer local = offer(UUID.randomUUID(), "Local", UUID.randomUUID(), gift, 2);
+			desk.put(remote);
+			desk.put(local);
+			Offer selected = desk.oldestOther(recipient, gift, candidate -> candidate.equals(local));
+			assertEquals(local, selected);
+			desk.complete(recipient, selected);
+			assertTrue(desk.has(remote.player()));
+			assertFalse(desk.has(local.player()));
+		}
+	}
+
+	@Test
 	void dismountCancelsTheOfferOfThatMount() {
 		MountTrade desk = new MountTrade();
 		UUID player = UUID.randomUUID();

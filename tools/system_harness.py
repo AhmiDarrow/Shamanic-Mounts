@@ -58,6 +58,7 @@ def ensure_files():
                 "player-idle-timeout=0",
                 "rcon.password=shaman",
                 "rcon.port=25586",
+                "server-ip=127.0.0.1",
                 "server-port=25576",
                 "simulation-distance=6",
                 "spawn-animals=true",

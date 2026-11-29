@@ -4,9 +4,9 @@
 
 # Shamanic Mounts
 
-Spirit mounts for **Minecraft 1.21.1 / NeoForge 21.1.249**. Version **0.1.15**. Ten new rideable lines roam the Overworld, each with something it does under you: walk on water, fly, swim and dive, ram, maul, coil, hide from mobs, blink ahead, or heal the party. Calm one with a golden apple, then tame it from the saddle, and breed any line with any other. The foal is one animal: the body, the feet, the wings, the tail, and the ridden abilities it inherited. Breed far enough and you reach the chimera, a furry dragon with all ten ridden gifts at once.
+Spirit mounts for **Minecraft 1.21.1 / NeoForge 21.1.249**. Version **0.2.1**. Ten new rideable lines roam the Overworld, each with something it does under you: walk on water, fly, swim and dive, ram, maul, coil, hide from mobs, blink ahead, or heal the party. Calm one with a golden apple, then tame it from the saddle, and breed any line with any other. The foal is one animal: the body, the feet, the wings, the tail, and the ridden abilities it inherited. Breed far enough and you reach the chimera, a furry dragon with all ten ridden gifts at once.
 
-[Download from GitHub Releases](https://github.com/AhmiDarrow/Shamanic-Mounts/releases/latest) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/shamanic-mounts) · [0.1.15 notes](docs/RELEASE_0.1.15.md)
+[Download from GitHub Releases](https://github.com/AhmiDarrow/Shamanic-Mounts/releases/latest) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/shamanic-mounts) · [0.2.1 notes](docs/RELEASE_0.2.1.md)
 
 <p align="center">
   <img src="docs/public/shamanic-mounts-founders.png" alt="Eightfold, Drum hart, Elk, Crane, Nagual, Barghest, Roc, Shade, Chimera, Bear, and Serpent">
@@ -18,14 +18,14 @@ Spirit mounts for **Minecraft 1.21.1 / NeoForge 21.1.249**. Version **0.1.15**. 
 - **Drum hart.** Drum use gives Regeneration II for 5 seconds to you, the hart, and players within 8 blocks (20 second cooldown). Night vision while mounted. Hunger at half speed.
 - **Elk.** Its saddle bags hold three rows instead of two. Attack control rams, with strong knockback, on a 4 second cooldown. Larger than a horse.
 - **Crane.** Two riders. Hold jump to glide. Hunger at half speed.
-- **Nagual.** Use sends it away for 30 seconds. You get Speed II and Jump Boost II, and creepers ignore you. It returns beside you when the time ends or if you take damage. Cooldown 60 seconds. Both parents must pass it on.
+- **Nagual.** Use sends it away for 30 seconds. You get Speed II and Jump Boost II, and creepers ignore you. It returns beside you when the time ends or if you take damage, as soon as there is safe ground nearby. Cooldown 60 seconds. Both parents must pass it on.
 - **Barghest.** Hostile mobs within 32 blocks glow through walls while you ride (48 if both parents passed the scent on). It guards: told to stay, it still gets up to fight back.
 - **Roc.** Hold jump to fly and climb for about 8 seconds, then glide on condor wings until the bar refills. No fall damage while mounted. Both copies: the climb does not drain hunger. One copy: flight only at night. Larger than a horse.
 - **Bear.** Attack control mauls everything in front for heavy damage and a slow, 3 second cooldown. Both copies: Resistance while you ride. Guards like the hound. Black, grizzly, and polar pelts.
 - **Serpent.** No legs: an anaconda's body with a frilled snake's head. It swims fast and dives; hold jump to rise, hold sneak to sink, tap sneak to step off. Attack coils the nearest foe in front, holding and poisoning it for 3 seconds, 5 second cooldown. Both copies: you breathe under water while riding. River, jungle, and bone pelts.
-- **Shade.** Hold sneak and mobs stop targeting you and the cat, until you hit something or break a block. Sneak and use blinks 6 blocks forward into open air, 3 second cooldown. Hide and blink each need both copies. Under light level 7, Speed I. On a mount that hides or blinks, a held sneak keeps you in the saddle; tap sneak to step off.
+- **Shade.** Hold sneak and mobs stop targeting you and the cat, until you hit something or break a block. Sneak and use blinks 6 blocks forward into open air, 3 second cooldown. Hide and blink each need both copies. Under light level 7, Speed I. On a mount that hides, blinks, or dives, a held sneak keeps you in the saddle; tap sneak to step off.
 
-A mount that inherited more than one of the drum, the send-away, and the blink uses them in that order. The attack control coils if it has the coil, mauls if it has the might, and rams otherwise. Sneak and use blinks first, so the others stay reachable. Tame mounts are one herd: the ram, maul, and coil pass over them, and they never fight each other.
+A mount that inherited more than one of the drum, the send-away, and the blink uses them in that order. The attack control coils if it has the coil, mauls if it has the might, and rams otherwise. Sneak and use blinks first, so the others stay reachable. Tame mounts are one herd: the ram, maul, and coil pass over them, and they never fight each other. Mounted attacks respect cover, passengers, and player and team protections.
 
 Everyone stands at least as tall as a horse. Every line comes in three pelts and five sizes, each its own gene.
 
@@ -52,9 +52,11 @@ Everything is a tag, built on the common `c:` biome tags so modded biomes pick t
 
 Every mount needs a **Shamanic Saddle**. A vanilla saddle does not fit. Food does not tame.
 
-Wild adults attack. A golden apple makes one stop for two minutes. While it is calm, right-click with the saddle to put it on. The saddle is a gold ingot over leather, a saddle, and leather. Right-click again to mount. For thirty seconds the mount shows a direction. Press that direction with the movement keys or the arrow keys. The mount steps the other way. Fifteen prompts, two seconds each. Four misses are allowed. Getting off fails the try, you keep the saddle, and that mount refuses another try for 10 seconds. A hit does not.
+Right-click a hurt tame with raw or cooked meat to heal it by the food’s nutrition, with a one-heart minimum capped at missing health. Tagged modded meat works too. Rotten flesh is refused. At full health the mount leaves the meat in your hand and the usual interaction continues.
 
-The **Mount Flute**, a gold ingot over a stick over leather, calls up to eight of your tame mounts to your side from any distance and any dimension, and they arrive on follow. Mounts in a rein trial, on a leash, or carrying another rider stay put. The **Mount Trading Post**: ride a tame up and use it to offer that mount; another rider who uses a post on their own mount swaps with you. Sneak as you use it to offer a gift that a player on foot can take. The herd book entry and pedigree go with the mount.
+Wild adults attack. A golden apple makes one stop for two minutes. While it is calm, right-click with the saddle to put it on. The saddle is a gold ingot over leather, a saddle, and leather. Right-click again to mount. For thirty seconds the mount shows a direction. Press that direction afresh for each prompt with the movement keys or arrow keys. The mount steps the other way. Fifteen prompts, two seconds each. Four misses are allowed. Getting off fails the try, you keep the saddle, and that mount refuses another try for 10 seconds. A hit does not.
+
+The **Mount Flute**, a gold ingot over a stick over leather, calls up to eight of your tame mounts to your side from any distance and any dimension, if they are ordered to Follow. Stay and Wander mounts stay put, and mounts within 16 blocks in your dimension usually count as already nearby. Mounts in a rein trial, on a leash, or carrying another rider stay put. The **Mount Trading Post**: ride a tame up and use it to offer that mount; another rider who uses a post on their own mount swaps with you. Sneak as you use it to offer a gift that a player on foot can take. The herd book entry and pedigree go with the mount.
 
 **Bred stats.** Health, Speed, Jump and Stamina run from 1 to 100 and show in the herd book. Wild mounts roll 28 to 48; a foal takes mostly after the stronger parent and now and then comes out a step higher. Hold sprint while riding to gallop for as long as stamina lasts, 2 to 12 seconds.
 

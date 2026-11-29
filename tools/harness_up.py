@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from system_harness import ensure_files  # noqa: E402
 from verification_rcon import command as rcon  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -111,6 +112,7 @@ def main():
     parser.add_argument("--client", action="store_true", help="restart only the client")
     parser.add_argument("--server", action="store_true", help="restart only the server")
     args = parser.parse_args()
+    ensure_files()
     both = not args.client and not args.server
     if both or args.server:
         kill(client_pid(), "client")

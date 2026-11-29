@@ -89,6 +89,21 @@ def ram(owner):
     check("the elk's ram strikes the pig in front of it", health is not None and health < 10, f"health={health}")
     check("the ram was photographed", shot.startswith("ok"))
     run("kill @e[type=pig]")
+    x, y, z = map(int, PAD)
+    wall = f"{x - 1} {y} {z - 2} {x + 1} {y + 4} {z - 2}"
+    try:
+        run(f"fill {wall} minecraft:stone")
+        run(f"summon pig {PAD[0]} {PAD[1]} {PAD[2] - 2.5} {{NoAI:1b,Tags:[\"target\"]}}")
+        time.sleep(4.2)
+        run(f"tp @e[type=shamanicmounts:mount,tag=ride,limit=1] {PAD[0]} {PAD[1]} {PAD[2]} 0 0")
+        time.sleep(0.4)
+        client("swing")
+        time.sleep(0.4)
+        health = tag_value("@e[type=pig,tag=target,limit=1]", "Health")
+        check("a solid wall protects the pig from ram", health == 10, f"health={health}")
+    finally:
+        run(f"fill {wall} minecraft:air")
+    run("kill @e[type=pig]")
     step_off()
 
 

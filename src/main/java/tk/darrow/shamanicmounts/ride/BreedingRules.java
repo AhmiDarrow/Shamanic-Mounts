@@ -47,7 +47,8 @@ public final class BreedingRules {
 		return FOAL_SIZE + (1.0f - FOAL_SIZE) * clamped / GROWTH_STEPS;
 	}
 
-	public static boolean canPair(UUID offerOwner, UUID otherOwner, double distanceSq) {
-		return offerOwner != null && offerOwner.equals(otherOwner) && distanceSq <= REACH * REACH;
+	public static boolean canPair(UUID breeder, UUID offerOwner, UUID currentOwner, boolean liveTameAdult, double distanceSq) {
+		return liveTameAdult && breeder != null && breeder.equals(offerOwner) && breeder.equals(currentOwner)
+				&& distanceSq <= REACH * REACH;
 	}
 }

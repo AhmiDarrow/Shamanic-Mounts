@@ -54,12 +54,12 @@ public final class MountPosts {
 		}
 		boolean own = mine != null && mine.isTame() && mine.isOwnedBy(player) && !mine.isBaby();
 		if (own && !sneaking) {
-			Live live = nextLive(level, player.getUUID(), false);
+			Live live = nextLive(level, pos, player.getUUID(), false);
 			Offer other = live.offer();
 			if (other != null) {
 				Held theirs = held(level, pos, other);
 				if (theirs != null) {
-					DESK.beginSwap(player.getUUID());
+					DESK.complete(player.getUUID(), other);
 					dismount(player);
 					dismount(theirs.player());
 					mine.transferTo(theirs.player());
@@ -68,6 +68,8 @@ public final class MountPosts {
 					chat(theirs.player(), "shamanicmounts.trade.swapped", player.getName().getString());
 					return;
 				}
+			}
+			if (live.away()) {
 				bar(player, "shamanicmounts.trade.away");
 			}
 		}
@@ -82,10 +84,10 @@ public final class MountPosts {
 			bar(player, "shamanicmounts.trade.hint");
 			return;
 		}
-		Live gifts = nextLive(level, player.getUUID(), true);
+		Live gifts = nextLive(level, pos, player.getUUID(), true);
 		Offer gift = gifts.offer();
 		if (gift == null) {
-			bar(player, gifts.dropped() ? "shamanicmounts.trade.gone" : "shamanicmounts.trade.hint");
+			bar(player, gifts.emptyMessage());
 			return;
 		}
 		Held given = held(level, pos, gift);
@@ -93,10 +95,7 @@ public final class MountPosts {
 			bar(player, "shamanicmounts.trade.away");
 			return;
 		}
-		if (DESK.beginGift(player.getUUID()) == null) {
-			bar(player, "shamanicmounts.trade.gone");
-			return;
-		}
+		DESK.complete(player.getUUID(), gift);
 		dismount(given.player());
 		given.mount().transferTo(player);
 		chat(player, "shamanicmounts.trade.received", gift.name());
@@ -129,11 +128,17 @@ public final class MountPosts {
 	private record Held(ServerPlayer player, ShamanicMount mount) {
 	}
 
-	private record Live(Offer offer, boolean dropped) {
+	private record Live(Offer offer, boolean dropped, boolean away) {
+		String emptyMessage() {
+			if (away) {
+				return "shamanicmounts.trade.away";
+			}
+			return dropped ? "shamanicmounts.trade.gone" : "shamanicmounts.trade.hint";
+		}
 	}
 
 	/** Drops offline, dismounted, and trial offers. A rider who is not at this post stays on the desk. */
-	private static Live nextLive(ServerLevel level, UUID player, boolean giftOnly) {
+	private static Live nextLive(ServerLevel level, BlockPos pos, UUID player, boolean giftOnly) {
 		boolean dropped = false;
 		Offer offer = DESK.oldestOther(player, giftOnly);
 		while (offer != null && stale(level, offer)) {
@@ -141,7 +146,8 @@ public final class MountPosts {
 			dropped = true;
 			offer = DESK.oldestOther(player, giftOnly);
 		}
-		return new Live(offer, dropped);
+		Offer local = DESK.oldestOther(player, giftOnly, candidate -> held(level, pos, candidate) != null);
+		return new Live(local, dropped, offer != null && local == null);
 	}
 
 	/** Offline, not riding that mount, or a mount that cannot be offered. */
@@ -153,7 +159,7 @@ public final class MountPosts {
 		if (!(owner.getVehicle() instanceof ShamanicMount mount) || !offer.mount().equals(mount.getUUID())) {
 			return true;
 		}
-		return !mount.isTame() || !mount.isOwnedBy(owner) || mount.inReinTrial();
+		return !mount.isAlive() || !mount.isTame() || mount.isBaby() || !mount.isOwnedBy(owner) || mount.inReinTrial();
 	}
 
 	/** The offerer is online, still riding that mount, and within 8 blocks of this post. */
@@ -165,7 +171,7 @@ public final class MountPosts {
 		if (owner == null || owner.level() != level || owner.distanceToSqr(Vec3.atCenterOf(pos)) > REACH * REACH) {
 			return null;
 		}
-		if (owner.getVehicle() != mount || !mount.isTame() || !mount.isOwnedBy(owner) || mount.inReinTrial()) {
+		if (owner.getVehicle() != mount || !mount.isAlive() || !mount.isTame() || mount.isBaby() || !mount.isOwnedBy(owner) || mount.inReinTrial()) {
 			return null;
 		}
 		return new Held(owner, mount);

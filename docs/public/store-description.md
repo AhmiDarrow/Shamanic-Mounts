@@ -13,7 +13,7 @@ Vanilla gives you the horse, the donkey and the camel. Shamanic Mounts puts ten 
 - **Cross water and climb without jumping.** The Eightfold walks on water and steps up full blocks, so a lake or a hillside is no longer a detour.
 - **Fly.** The Roc climbs on held jump for about eight seconds, then glides on broad condor wings while the bar refills. The Crane glides and carries a second rider.
 - **Swim and dive.** The Serpent has no legs; it swims fast and takes you under water, and a pure-bred one lets you breathe down there.
-- **Fight from the saddle.** The Elk rams, the Bear mauls everything in front of it, the Serpent coils and poisons, and a Barghest lights up every hostile mob within 32 blocks through walls while you ride. Your tame mounts are one herd: those attacks pass over them, and tames never fight each other.
+- **Fight from the saddle.** The Elk rams, the Bear mauls everything in front of it, the Serpent coils and poisons, and a Barghest lights up every hostile mob within 32 blocks through walls while you ride. Your tame mounts are one herd: those attacks pass over them, and tames never fight each other. Mounted attacks respect cover, passengers, and player and team protections.
 - **Slip past danger.** Hold sneak on a Shade and mobs lose track of you; sneak and use to blink six blocks ahead. The Nagual vanishes for 30 seconds and leaves you with Speed II and Jump Boost II.
 - **Heal your party.** The Drum hart's drum gives Regeneration II to you and every player within eight blocks.
 
@@ -33,7 +33,7 @@ Every line comes in three pelts and five sizes, each set by its own gene.
 
 **Crane.** Two riders, like a camel. Hold jump to glide. It falls slowly and does not climb, and hunger drains at half speed. White, grey and black.
 
-**Nagual.** Use sends it away for 30 seconds. You get Speed II and Jump Boost II, and creepers do not target you. It comes back beside you when the time ends, or at once if you take damage. Cooldown 60 seconds. Gold, a green-eyed black panther, and a golden-eyed snow leopard.
+**Nagual.** Use sends it away for 30 seconds. You get Speed II and Jump Boost II, and creepers do not target you. It comes back beside you when the time ends or if you take damage, as soon as there is safe ground nearby. Cooldown 60 seconds. Gold, a green-eyed black panther, and a golden-eyed snow leopard.
 
 **Barghest.** While you ride it, hostile mobs within 32 blocks glow through walls, or 48 from both parents. It guards: told to stay, it still gets up to fight back. Black, grey and red.
 
@@ -70,9 +70,11 @@ Every one of these is a biome tag built on the common `c:` tags, so modded biome
 
 ## Calm, then the saddle
 
-Wild adults attack. Food does not tame a spirit mount. A golden apple makes one stop for two minutes. While it is calm, craft a Shamanic Saddle, a gold ingot over leather, a saddle and leather, and right-click to put it on. Right-click again to mount. For thirty seconds it shows a direction. Press that direction with the movement keys or the arrow keys. The mount steps the other way. Fifteen prompts, two seconds each. Four misses are allowed. Getting off fails the try; you keep the saddle, and that mount refuses another try for 10 seconds. A hit does not. A vanilla saddle does not fit.
+Wild adults attack. Food does not tame a spirit mount. A golden apple makes one stop for two minutes. While it is calm, craft a Shamanic Saddle, a gold ingot over leather, a saddle and leather, and right-click to put it on. Right-click again to mount. For thirty seconds it shows a direction. Press that direction afresh for each prompt with the movement keys or arrow keys. The mount steps the other way. Fifteen prompts, two seconds each. Four misses are allowed. Getting off fails the try; you keep the saddle, and that mount refuses another try for 10 seconds. A hit does not. A vanilla saddle does not fit.
 
 ## Tack and orders
+
+Right-click a hurt tame with raw or cooked meat to heal it by the food’s nutrition, with a one-heart minimum capped at missing health. Tagged modded meat works too. Rotten flesh is refused. At full health the mount leaves the meat in your hand and the usual interaction continues.
 
 Sneak and right-click a tame mount, or press your inventory key while riding, for the classic mount screen: the tack and the mount on the left, its bags on the right, three orders underneath.
 
@@ -81,7 +83,7 @@ Sneak and right-click a tame mount, or press your inventory key while riding, fo
 - **Follow** is where every new tame starts. It keeps up with you, keeps following when you step off, and teleports to safe ground beside you when you get far ahead.
 - **Stay** lies down where you left it, and again wherever you step off it. **Wander** roams nearby.
 - **Across dimensions.** Go through a portal, use a command, head home from the End, or take another mod's teleport, and your following mounts within 24 blocks come too, up to eight, set down on solid ground beside you. Ride one through and you arrive in the saddle. Staying, wandering and leashed mounts stay where they are.
-- **Mount Flute.** A gold ingot over a stick over leather, calls up to eight of your tame mounts to your side from any distance and any dimension, and they arrive on follow. Mounts in a rein trial, on a leash, or carrying another rider stay put.
+- **Mount Flute.** A gold ingot over a stick over leather, calls up to eight of your tame mounts to your side from any distance and any dimension, if they are ordered to Follow. Stay and Wander mounts stay put, and mounts within 16 blocks in your dimension usually count as already nearby. Mounts in a rein trial, on a leash, or carrying another rider stay put.
 - **Mount Trading Post**: ride a tame up and use it to offer that mount; another rider who uses a post on their own mount swaps with you. Sneak as you use it to offer a gift that a player on foot can take. The herd book entry and pedigree go with the mount.
 - **Bred stats.** Health, Speed, Jump and Stamina run from 1 to 100 and show in the herd book. Wild mounts roll 28 to 48; a foal takes mostly after the stronger parent and now and then comes out a step higher. Hold sprint while riding to gallop for as long as stamina lasts, 2 to 12 seconds.
 
@@ -128,4 +130,4 @@ Find a wild mount in its home biomes: bears in the woods and the snow, cranes on
 
 None needed. Shamanic Mounts is written to sit beside [Chocobos Reborn](https://www.curseforge.com/minecraft/mc-mods/chocobos-reborn) and [Tribal Power](https://www.curseforge.com/minecraft/mc-mods/tribalpower): the chocobos stay the pad-runners, and these are the other mounts. With Tribal Power installed, every line also lives in the March, each in the lands that suit it: Eightfold and Drum harts on the Steppe, Bears and Elk in the Highlands and Snow Fields, Cranes and Serpents in the Reed Fen and Shallows, red Rocs and Barghests in the Ember Wastes, and the rest across Glimmer Ridge and the Crystal Fields. Without it those rules do nothing. It is built on the same Minecraft and NeoForge as [Ninjacat Skies](https://www.curseforge.com/minecraft/modpacks/ninjacat-skies).
 
-Version 0.1.7. Created by Ahmi Darrow. MIT. [Source and documentation](https://github.com/AhmiDarrow/Shamanic-Mounts).
+Version 0.2.1. Created by Ahmi Darrow. MIT. [Source and documentation](https://github.com/AhmiDarrow/Shamanic-Mounts).

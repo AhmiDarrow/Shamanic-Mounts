@@ -8,7 +8,7 @@ import java.util.Random;
 
 /**
  * Taming, once the rider is in the saddle. Thirty seconds, fifteen prompts, two seconds each.
- * The rider presses the shown direction with the movement keys or the arrow keys. A tap at any
+ * The rider presses the shown direction with the movement keys or the arrow keys. A fresh press at any
  * point in the two seconds counts, and another key held at the same time does not spoil it.
  * Four missed prompts are allowed. A fifth miss, or getting off, fails the try.
  * The mount steps the opposite way for the whole prompt: left asks for a step right, forward for a step back.
@@ -110,6 +110,7 @@ public final class ReinTrial {
 		private int tick;
 		private int misses;
 		private boolean caught;
+		private Press previous = Press.of(0);
 		private boolean failed;
 		private boolean done;
 		private boolean caughtBeat;
@@ -188,9 +189,10 @@ public final class ReinTrial {
 			trial.failed = true;
 			return;
 		}
-		if (press.matches(trial.cue())) {
+		if (press.matches(trial.cue()) && !trial.previous.matches(trial.cue())) {
 			trial.caught = true;
 		}
+		trial.previous = press;
 		trial.tick++;
 		if (trial.tick % BEAT_TICKS != 0) {
 			return;

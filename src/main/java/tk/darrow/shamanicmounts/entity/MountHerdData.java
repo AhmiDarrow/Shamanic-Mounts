@@ -1,7 +1,9 @@
 package tk.darrow.shamanicmounts.entity;
 
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.jetbrains.annotations.Nullable;
@@ -23,6 +25,7 @@ public final class MountHerdData extends SavedData {
 	private static final Factory<MountHerdData> FACTORY = new Factory<>(MountHerdData::new, MountHerdData::load, null);
 
 	private final HerdBook book = new HerdBook();
+	private final Set<UUID> pendingRenames = new LinkedHashSet<>();
 	/** Server-only. Not part of a herd-book entry, and not sent on the herd packet. */
 	private final Map<UUID, Where> places = new LinkedHashMap<>();
 
@@ -39,7 +42,7 @@ public final class MountHerdData extends SavedData {
 		return level.getServer().overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
 	}
 
-	private static MountHerdData load(CompoundTag tag, HolderLookup.Provider registries) {
+	static MountHerdData load(CompoundTag tag, HolderLookup.Provider registries) {
 		MountHerdData data = new MountHerdData();
 		HerdBook loaded = HerdIO.read(tag.getList("Entries", Tag.TAG_COMPOUND));
 		for (HerdBook.Entry entry : loaded.entries()) {
@@ -62,6 +65,9 @@ public final class MountHerdData extends SavedData {
 				data.places.put(one.getUUID("Id"), new Where(dim, one.getDouble("X"), one.getDouble("Y"), one.getDouble("Z"),
 						one.contains("Mode") ? one.getInt("Mode") : UNKNOWN_MODE));
 			}
+		}
+		for (Tag id : tag.getList("PendingRenames", Tag.TAG_INT_ARRAY)) {
+			data.pendingRenames.add(net.minecraft.nbt.NbtUtils.loadUUID(id));
 		}
 		return data;
 	}
@@ -87,6 +93,11 @@ public final class MountHerdData extends SavedData {
 			places.add(one);
 		}
 		tag.put("Where", places);
+		ListTag renames = new ListTag();
+		for (UUID id : pendingRenames) {
+			renames.add(net.minecraft.nbt.NbtUtils.createUUID(id));
+		}
+		tag.put("PendingRenames", renames);
 		return tag;
 	}
 
@@ -143,9 +154,22 @@ public final class MountHerdData extends SavedData {
 	public boolean rename(UUID player, UUID id, String name) {
 		boolean ok = book.rename(player, id, name);
 		if (ok) {
+			pendingRenames.add(id);
 			setDirty();
 		}
 		return ok;
+	}
+
+	/** Apply a book rename once, leaving subsequent vanilla name tags alone. */
+	public void applyPendingRename(ShamanicMount mount) {
+		UUID id = mount.getUUID();
+		HerdBook.Entry entry = book.get(id);
+		if (entry != null && entry.tame() && java.util.Objects.equals(entry.owner(), mount.getOwnerUUID())
+				&& mount.isTame() && pendingRenames.remove(id)) {
+			mount.setCustomName(net.minecraft.network.chat.Component.literal(entry.name()));
+			mount.setCustomNameVisible(true);
+			setDirty();
+		}
 	}
 
 	public boolean release(UUID player, UUID id) {
@@ -153,6 +177,7 @@ public final class MountHerdData extends SavedData {
 		if (ok) {
 			// The flute only looks up tames, so a released or dead mount's last place is never read again.
 			places.remove(id);
+			pendingRenames.remove(id);
 			setDirty();
 		}
 		return ok;

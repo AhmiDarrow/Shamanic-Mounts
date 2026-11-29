@@ -417,7 +417,9 @@ public final class MountCall {
 		if (mount.isAway()) {
 			MountPosts.recalled(mount.getUUID());
 			mount.setMode(MountMode.FOLLOW);
-			mount.returnNow();
+			if (!mount.returnNow()) {
+				return new Attempt(Outcome.ROOM, mount.getDisplayName(), null);
+			}
 			ShamanicMount arrived = ShamanicMount.loaded(player.serverLevel().getServer(), mount.getUUID());
 			if (arrived == null || arrived.level() != player.level()) {
 				return Attempt.of(Outcome.NO);

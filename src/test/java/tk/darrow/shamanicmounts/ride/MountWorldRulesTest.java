@@ -38,9 +38,17 @@ class MountWorldRulesTest {
 		assertFalse(BreedingRules.canFeed(true, false, true, 1, true, false));
 		assertTrue(BreedingRules.canFeed(true, false, true, BreedingRules.REST_TICKS, true, true));
 		UUID owner = UUID.randomUUID();
-		assertTrue(BreedingRules.canPair(owner, owner, 9));
-		assertFalse(BreedingRules.canPair(owner, UUID.randomUUID(), 1));
-		assertFalse(BreedingRules.canPair(owner, owner, 80 * 80));
+		assertTrue(BreedingRules.canPair(owner, owner, owner, true, 64));
+		assertFalse(BreedingRules.canPair(owner, UUID.randomUUID(), owner, true, 1));
+		assertFalse(BreedingRules.canPair(owner, owner, owner, true, 80 * 80));
+	}
+
+	@Test
+	void pairingRechecksTheFirstMountAfterTransferOrRelease() {
+		UUID breeder = UUID.randomUUID();
+		assertFalse(BreedingRules.canPair(breeder, breeder, UUID.randomUUID(), true, 1));
+		assertFalse(BreedingRules.canPair(breeder, breeder, null, false, 1));
+		assertFalse(BreedingRules.canPair(breeder, breeder, breeder, false, 1));
 	}
 
 	@Test

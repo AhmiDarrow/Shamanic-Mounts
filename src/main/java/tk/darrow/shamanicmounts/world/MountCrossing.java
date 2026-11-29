@@ -189,7 +189,7 @@ public final class MountCrossing {
 
 	/** Safe ground beside the owner that the mount's standing body fits on, with room for its rider if one goes on. */
 	@Nullable
-	static Vec3 landing(ServerLevel level, ShamanicMount mount, ServerPlayer player, boolean withRider) {
+	public static Vec3 landing(ServerLevel level, ShamanicMount mount, ServerPlayer player, boolean withRider) {
 		EntityDimensions body = mount.getDimensions(Pose.STANDING);
 		BlockPos base = player.blockPosition();
 		for (BlockPos offset : LANDING) {

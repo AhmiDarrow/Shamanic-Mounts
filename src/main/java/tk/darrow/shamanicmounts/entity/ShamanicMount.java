@@ -816,9 +816,12 @@ public class ShamanicMount extends TamableAnimal implements PlayerRideableJumpin
 		if (!(this.level() instanceof ServerLevel server)) {
 			return;
 		}
-		HerdBook.Entry entry = MountHerdData.get(server).book().get(this.getUUID());
+		MountHerdData herd = MountHerdData.get(server);
+		HerdBook.Entry entry = herd.book().get(this.getUUID());
 		if (entry != null && !entry.tame() && this.isTame()) {
 			releaseIntoWorld(null);
+		} else {
+			herd.applyPendingRename(this);
 		}
 	}
 
@@ -861,17 +864,14 @@ public class ShamanicMount extends TamableAnimal implements PlayerRideableJumpin
 		if (awayTicks <= 0) {
 			return;
 		}
-		awayTicks--;
 		Player owner = ownerAnywhere();
-		if (owner == null) {
+		if (owner == null || awayTicks == 1) {
 			returnNow();
 			return;
 		}
+		awayTicks--;
 		follow(owner);
 		MountEffects.awayRider(this, owner);
-		if (awayTicks <= 0) {
-			returnNow();
-		}
 	}
 
 	/** Sneak has a job on this mount, so a held sneak keeps the rider on and a tap steps off. */
@@ -1229,20 +1229,40 @@ public class ShamanicMount extends TamableAnimal implements PlayerRideableJumpin
 		return server.getServer().getPlayerList().getPlayer(id);
 	}
 
-	public void returnNow() {
-		awayTicks = 0;
-		this.setInvisible(false);
-		this.noPhysics = false;
-		if (ownerAnywhere() instanceof Player player) {
-			if (player.level() == this.level()) {
-				this.teleportTo(player.getX() + 1.0, player.getY(), player.getZ());
-				MountEffects.slip(this);
-			} else {
-				follow(player);
-			}
-			player.getPersistentData().remove("shamanicmounts_skin");
-			player.getPersistentData().remove("shamanicmounts_away");
+	public boolean returnNow() {
+		if (!(ownerAnywhere() instanceof ServerPlayer player)) {
+			setAwayState(false);
+			return true;
 		}
+		var data = player.getPersistentData();
+		if (data.hasUUID("shamanicmounts_away") && this.getUUID().equals(data.getUUID("shamanicmounts_away"))) {
+			data.remove("shamanicmounts_skin");
+			data.remove("shamanicmounts_away");
+		}
+		Vec3 spot = tk.darrow.shamanicmounts.world.MountCrossing.landing(player.serverLevel(), this, player, false);
+		if (spot == null) {
+			this.awayTicks = 1;
+			return false;
+		}
+		setAwayState(false);
+		if (player.level() == this.level()) {
+			this.teleportTo(spot.x, spot.y, spot.z);
+			MountEffects.slip(this);
+		} else if (this.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(player.serverLevel(),
+				spot, Vec3.ZERO, this.getYRot(), this.getXRot(),
+				net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING)) instanceof ShamanicMount arrived) {
+			MountEffects.slip(arrived);
+		} else {
+			setAwayState(true);
+			return false;
+		}
+		return true;
+	}
+
+	private void setAwayState(boolean waiting) {
+		this.awayTicks = waiting ? 1 : 0;
+		this.setInvisible(waiting);
+		this.noPhysics = waiting;
 	}
 
 	private void follow(Player player) {
@@ -1283,6 +1303,13 @@ public class ShamanicMount extends TamableAnimal implements PlayerRideableJumpin
 		return true;
 	}
 
+	/** Mounted attacks must respect the rider's allies, PvP rules and line of sight. */
+	private boolean canHitFromSaddle(Player rider, LivingEntity target) {
+		return target != this && target != rider && target.isAlive() && !this.hasPassenger(target)
+				&& !herdmate(target) && rider.hasLineOfSight(target)
+				&& (target instanceof Player other ? rider.canHarmPlayer(other) : !rider.isAlliedTo(target));
+	}
+
 	/** The serpent's coil: the nearest creature in front is held fast and squeezed for three seconds. */
 	private void tryCoil(Player player) {
 		if (coilCooldown > 0) {
@@ -1293,7 +1320,7 @@ public class ShamanicMount extends TamableAnimal implements PlayerRideableJumpin
 		LivingEntity nearest = null;
 		double best = Double.MAX_VALUE;
 		for (LivingEntity living : this.level().getEntitiesOfClass(LivingEntity.class, box,
-				other -> other != this && other != player && other.isAlive() && !herdmate(other))) {
+				other -> canHitFromSaddle(player, other))) {
 			double d = living.distanceToSqr(this);
 			if (d < best) {
 				best = d;
@@ -1304,7 +1331,9 @@ public class ShamanicMount extends TamableAnimal implements PlayerRideableJumpin
 			return;
 		}
 		coilCooldown = GiftRules.COIL_COOLDOWN;
-		nearest.hurt(this.damageSources().mobAttack(this), 4.0f);
+		if (!nearest.hurt(this.damageSources().mobAttack(this), 4.0f)) {
+			return;
+		}
 		nearest.addEffect(new net.minecraft.world.effect.MobEffectInstance(
 				net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, GiftRules.COIL_TICKS, 4, false, true, true));
 		nearest.addEffect(new net.minecraft.world.effect.MobEffectInstance(
@@ -1324,9 +1353,11 @@ public class ShamanicMount extends TamableAnimal implements PlayerRideableJumpin
 		Vec3 look = this.getLookAngle();
 		AABB box = this.getBoundingBox().expandTowards(look.scale(2.4)).inflate(0.8);
 		java.util.List<LivingEntity> targets = this.level().getEntitiesOfClass(LivingEntity.class, box,
-				living -> living != this && living != player && living.isAlive() && !herdmate(living));
+				living -> canHitFromSaddle(player, living));
 		for (LivingEntity target : targets) {
-			target.hurt(this.damageSources().mobAttack(this), GiftRules.MAUL_DAMAGE);
+			if (!target.hurt(this.damageSources().mobAttack(this), GiftRules.MAUL_DAMAGE)) {
+				continue;
+			}
 			target.knockback(1.0, -look.x, -look.z);
 			target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
 					net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 1, false, true, true));
@@ -1344,9 +1375,11 @@ public class ShamanicMount extends TamableAnimal implements PlayerRideableJumpin
 		this.setDeltaMovement(look.x * 0.9, 0.15, look.z * 0.9);
 		AABB box = this.getBoundingBox().expandTowards(look.scale(2.0)).inflate(0.5);
 		java.util.List<LivingEntity> targets = this.level().getEntitiesOfClass(LivingEntity.class, box,
-				living -> living != this && living != player && living.isAlive() && !herdmate(living));
+				living -> canHitFromSaddle(player, living));
 		for (LivingEntity target : targets) {
-			target.hurt(this.damageSources().mobAttack(this), 3.0f);
+			if (!target.hurt(this.damageSources().mobAttack(this), 3.0f)) {
+				continue;
+			}
 			target.knockback(1.4, -look.x, -look.z);
 		}
 		this.playSound(SoundEvents.RAVAGER_ATTACK, 0.7f, 0.9f);
@@ -1534,20 +1567,20 @@ public class ShamanicMount extends TamableAnimal implements PlayerRideableJumpin
 			hearts();
 			return true;
 		}
-		breed(player, partner);
-		return true;
+		return breed(player, partner);
 	}
 
 	private ShamanicMount findOffer(UUID owner) {
 		ShamanicMount nearest = null;
-		double best = BreedingRules.REACH * BreedingRules.REACH;
+		double best = Double.POSITIVE_INFINITY;
 		for (ShamanicMount other : this.level().getEntitiesOfClass(ShamanicMount.class,
 				this.getBoundingBox().inflate(BreedingRules.REACH))) {
-			if (other == this || other.offerTicks <= 0 || !owner.equals(other.offerOwner)) {
+			if (other == this || other.offerTicks <= 0) {
 				continue;
 			}
 			double dist = this.distanceToSqr(other);
-			if (BreedingRules.canPair(owner, other.offerOwner, dist) && dist < best) {
+			if (dist < best && BreedingRules.canPair(owner, other.offerOwner, other.getOwnerUUID(),
+					other.isAlive() && other.isTame() && !other.isBaby(), dist)) {
 				best = dist;
 				nearest = other;
 			}
@@ -1555,17 +1588,15 @@ public class ShamanicMount extends TamableAnimal implements PlayerRideableJumpin
 		return nearest;
 	}
 
-	private void breed(Player player, ShamanicMount other) {
+	private void clearBreedingOffer() {
 		this.offerTicks = 0;
-		other.offerTicks = 0;
 		this.offerOwner = null;
-		other.offerOwner = null;
 		this.offerSticky = false;
-		other.offerSticky = false;
-		this.restTicks = BreedingRules.REST_TICKS;
-		other.restTicks = BreedingRules.REST_TICKS;
+	}
+
+	private boolean breed(Player player, ShamanicMount other) {
 		if (!(this.level() instanceof ServerLevel server)) {
-			return;
+			return false;
 		}
 		// The female of a mixed pair is the dam; a same-sex pair keeps the order they were fed in.
 		ShamanicMount damMount = this.male && !other.male ? other : this;
@@ -1573,7 +1604,7 @@ public class ShamanicMount extends TamableAnimal implements PlayerRideableJumpin
 		Genome child = Meiosis.child(damMount.genome, sireMount.genome, new java.util.Random(this.random.nextLong()));
 		ShamanicMount foal = MountEntities.MOUNT.get().create(server);
 		if (foal == null) {
-			return;
+			return false;
 		}
 		foal.setGenome(child, true);
 		foal.assignStats(MountStats.child(this.bodyStats(), other.bodyStats(), new java.util.Random(this.random.nextLong())), true);
@@ -1585,7 +1616,13 @@ public class ShamanicMount extends TamableAnimal implements PlayerRideableJumpin
 		foal.dam = damMount.getUUID();
 		foal.sire = sireMount.getUUID();
 		foal.setPersistenceRequired();
-		server.addFreshEntity(foal);
+		if (!server.addFreshEntity(foal)) {
+			return false;
+		}
+		this.clearBreedingOffer();
+		other.clearBreedingOffer();
+		this.restTicks = BreedingRules.REST_TICKS;
+		other.restTicks = BreedingRules.REST_TICKS;
 		if (child.chimera) {
 			// The chimera joins the herd book for whoever bred it.
 			MountHerdData herd = MountHerdData.get(server);
@@ -1596,6 +1633,7 @@ public class ShamanicMount extends TamableAnimal implements PlayerRideableJumpin
 		this.hearts();
 		other.hearts();
 		foal.hearts();
+		return true;
 	}
 
 	private void remember(Player player, UUID parentDam, UUID parentSire) {
@@ -1633,6 +1671,7 @@ public class ShamanicMount extends TamableAnimal implements PlayerRideableJumpin
 
 	/** Hand this tame to another player. The pedigree stays. The new owner is not sat. */
 	public void transferTo(ServerPlayer to) {
+		this.clearBreedingOffer();
 		this.setOwnerUUID(to.getUUID());
 		this.setTame(true, false);
 		this.setOrderedToSit(false);
@@ -1652,6 +1691,7 @@ public class ShamanicMount extends TamableAnimal implements PlayerRideableJumpin
 	}
 
 	public void releaseIntoWorld(Player player) {
+		this.clearBreedingOffer();
 		this.setTame(false, false);
 		this.setOwnerUUID(null);
 		this.setMode(MountMode.WANDER);

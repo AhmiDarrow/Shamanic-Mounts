@@ -42,8 +42,12 @@ public final class MountTrade {
 
 	/** Oldest offer that is not this player's. {@code giftOnly} keeps swaps and gifts apart. */
 	public Offer oldestOther(UUID player, boolean giftOnly) {
+		return oldestOther(player, giftOnly, offer -> true);
+	}
+
+	public Offer oldestOther(UUID player, boolean giftOnly, Predicate<Offer> eligible) {
 		for (Offer offer : offers.values()) {
-			if (offer.player().equals(player) || offer.gift() != giftOnly) {
+			if (offer.player().equals(player) || offer.gift() != giftOnly || !eligible.test(offer)) {
 				continue;
 			}
 			return offer;
@@ -60,8 +64,7 @@ public final class MountTrade {
 		if (other == null) {
 			return null;
 		}
-		offers.remove(other.player());
-		offers.remove(player);
+		complete(player, other);
 		return other;
 	}
 
@@ -71,8 +74,16 @@ public final class MountTrade {
 		if (gift == null) {
 			return null;
 		}
-		offers.remove(gift.player());
+		complete(player, gift);
 		return gift;
+	}
+
+	/** Remove the selected offer before ownership changes or anyone dismounts. */
+	public void complete(UUID player, Offer offer) {
+		offers.remove(offer.player(), offer);
+		if (!offer.gift()) {
+			offers.remove(player);
+		}
 	}
 
 	/**

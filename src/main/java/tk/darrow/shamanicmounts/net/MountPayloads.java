@@ -94,8 +94,7 @@ public final class MountPayloads {
 				if (changed) {
 					ShamanicMount mount = ShamanicMount.loaded(player.server, id);
 					if (mount != null) {
-						mount.setCustomName(net.minecraft.network.chat.Component.literal(herd.book().get(id).name()));
-						mount.setCustomNameVisible(true);
+						herd.applyPendingRename(mount);
 					}
 				}
 			} else if (payload.action() == 1) {
