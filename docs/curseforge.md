@@ -95,3 +95,7 @@ Shamanic Mounts 0.1.16 - A Meal for the Herd, CurseForge file **9096218** (uploa
 ## 0.2.0
 
 Shamanic Mounts 0.2.0 - In Your Tongue, CurseForge file **9636119** (uploaded 2026-11-15, release). GitHub release: https://github.com/AhmiDarrow/Shamanic-Mounts/releases/tag/v0.2.0
+
+## 0.2.1
+
+Shamanic Mounts 0.2.1 - A Safer Saddle, CurseForge file **9884718** (uploaded 2026-11-29, release). GitHub release: https://github.com/AhmiDarrow/Shamanic-Mounts/releases/tag/v0.2.1
